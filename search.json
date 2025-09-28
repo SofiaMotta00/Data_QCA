@@ -1,0 +1,23 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "QCA Thesis Report",
+    "section": "",
+    "text": "This is a test.\n```{r} 1 + 1"
+  },
+  {
+    "objectID": "index.html#hello",
+    "href": "index.html#hello",
+    "title": "QCA Thesis Report",
+    "section": "",
+    "text": "This is a test.\n```{r} 1 + 1"
+  },
+  {
+    "objectID": "appendix.html",
+    "href": "appendix.html",
+    "title": "Appendix",
+    "section": "",
+    "text": "Appendix goes here."
+  }
+]
