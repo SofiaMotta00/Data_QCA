@@ -1,0 +1,64 @@
+
+--- Complex (Conservative) Solution for OUTA ---
+
+
+M1: ~EXT_PRESSURE*TERR_DISP*CIV_SOCIETY + ~EXT_PRESSURE*TERR_DISP*FREEDOMS + EXT_PRESSURE*~TERR_DISP*CIV_SOCIETY*FREEDOMS
+    -> OUTA
+
+                                                 inclS   PRI   covS   covU  
+--------------------------------------------------------------------------- 
+1           ~EXT_PRESSURE*TERR_DISP*CIV_SOCIETY  0.875  0.875  0.583  0.417 
+2              ~EXT_PRESSURE*TERR_DISP*FREEDOMS  1.000  1.000  0.250  0.083 
+3  EXT_PRESSURE*~TERR_DISP*CIV_SOCIETY*FREEDOMS  1.000  1.000  0.083  0.083 
+--------------------------------------------------------------------------- 
+                                             M1  0.900  0.900  0.750 
+
+                                                 cases 
+------------------------------------------------------ 
+1           ~EXT_PRESSURE*TERR_DISP*CIV_SOCIETY  GEO_18_20,GEO_21_24,XKX_18_20,MDA_14_17,MDA_18_20,UKR_14_17; GEO_14_17,MDA_21_24
+2              ~EXT_PRESSURE*TERR_DISP*FREEDOMS  XKX_21_24; GEO_14_17,MDA_21_24
+3  EXT_PRESSURE*~TERR_DISP*CIV_SOCIETY*FREEDOMS  MKD_18_20
+------------------------------------------------------ 
+
+
+
+--- Parsimonious Solution for OUTA ---
+
+
+M1: FREEDOMS + ~EXT_PRESSURE*CIV_SOCIETY -> OUTA
+
+                              inclS   PRI   covS   covU  
+-------------------------------------------------------- 
+1                   FREEDOMS  1.000  1.000  0.333  0.167 
+2  ~EXT_PRESSURE*CIV_SOCIETY  0.875  0.875  0.583  0.417 
+-------------------------------------------------------- 
+                          M1  0.900  0.900  0.750 
+
+                              cases 
+----------------------------------- 
+1                   FREEDOMS  XKX_21_24; GEO_14_17,MDA_21_24; MKD_18_20
+2  ~EXT_PRESSURE*CIV_SOCIETY  GEO_18_20,GEO_21_24,XKX_18_20,MDA_14_17,MDA_18_20,UKR_14_17; GEO_14_17,MDA_21_24
+----------------------------------- 
+
+
+
+--- Intermediate Solution for OUTA ---
+
+
+From C1P1: 
+
+M1:    FREEDOMS + ~EXT_PRESSURE*CIV_SOCIETY -> OUTA 
+
+                              inclS   PRI   covS   covU  
+-------------------------------------------------------- 
+1                   FREEDOMS  1.000  1.000  0.333  0.167 
+2  ~EXT_PRESSURE*CIV_SOCIETY  0.875  0.875  0.583  0.417 
+-------------------------------------------------------- 
+                          M1  0.900  0.900  0.750 
+
+                              cases 
+----------------------------------- 
+1                   FREEDOMS  XKX_21_24; GEO_14_17,MDA_21_24; MKD_18_20
+2  ~EXT_PRESSURE*CIV_SOCIETY  GEO_18_20,GEO_21_24,XKX_18_20,MDA_14_17,MDA_18_20,UKR_14_17; GEO_14_17,MDA_21_24
+----------------------------------- 
+
