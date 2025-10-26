@@ -68,6 +68,7 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<style>html{ scroll-behavior: smooth; }</style>
 
 
 </head>
@@ -115,7 +116,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#hello" id="toc-hello" class="nav-link active" data-scroll-target="#hello"><span class="header-section-number">1</span> Hello</a></li>
+  <li><a href="#hello" id="toc-hello" class="nav-link active" data-scroll-target="#hello"><span class="header-section-number">1</span> Hello</a>
+  <ul class="collapse">
+  <li><a href="#b-create-appendix.qmd" id="toc-b-create-appendix.qmd" class="nav-link" data-scroll-target="#b-create-appendix.qmd"><span class="header-section-number">1.1</span> B) Create <code>appendix.qmd</code></a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -145,8 +149,18 @@ ul.task-list li input[type="checkbox"] {
 <h2 data-number="1" class="anchored" data-anchor-id="hello"><span class="header-section-number">1</span> Hello</h2>
 <p>This is a test.</p>
 <p>```{r} 1 + 1</p>
+<section id="b-create-appendix.qmd" class="level3" data-number="1.1">
+<h3 data-number="1.1" class="anchored" data-anchor-id="b-create-appendix.qmd"><span class="header-section-number">1.1</span> B) Create <code>appendix.qmd</code></h3>
+<ol type="1">
+<li><strong>File → New File → Quarto Document…</strong> → <strong>Create</strong></li>
+<li><strong>File → Save</strong> → name it <strong><code>appendix.qmd</code></strong> in the <strong>same folder</strong>.</li>
+<li>Put something simple inside for now:</li>
+</ol>
+<p>```markdown 31b8e172-b470-440e-83d8-e6b185028602:dAB5AHAAZQA6AFoAUQBBAHgAQQBEAGcAQQBNAFEAQQA1AEEARABZAEEATQBBAEEAMQBBAEMAMABBAE0AQQBCAGgAQQBHAE0AQQBaAEEAQQB0AEEARABRAEEAWgBnAEIAaABBAEcAVQBBAEwAUQBBADQAQQBHAEkAQQBPAFEAQQA1AEEAQwAwAEEATwBRAEIAagBBAEQARQBBAFkAZwBBADMAQQBHAEkAQQBaAEEAQQAzAEEARwBNAEEATQBBAEIAbQBBAEQARQBBAAoAcABvAHMAaQB0AGkAbwBuADoATQBnAEEAeABBAEQAQQBBAAoAcAByAGUAZgBpAHgAOgAKAHMAbwB1AHIAYwBlADoATABRAEEAdABBAEMAMABBAEMAZwBCADAAQQBHAGsAQQBkAEEAQgBzAEEARwBVAEEATwBnAEEAZwBBAEMASQBBAFEAUQBCAHcAQQBIAEEAQQBaAFEAQgB1AEEARwBRAEEAYQBRAEIANABBAEMASQBBAEMAZwBCAG0AQQBHADgAQQBjAGcAQgB0AEEARwBFAEEAZABBAEEANgBBAEMAQQBBAGEAQQBCADAAQQBHADAAQQBiAEEAQQBLAEEAQwAwAEEATABRAEEAdABBAEEAPQA9AAoAcwB1AGYAZgBpAHgAOgA=:31b8e172-b470-440e-83d8-e6b185028602</p>
+<p>Appendix goes here.</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -223,7 +237,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/SofiaMotta00\.github\.io\/Data_QCA\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
@@ -555,4 +569,5 @@ ul.task-list li input[type="checkbox"] {
 
 
 
+<script src="site_libs/quarto-html/zenscroll-min.js"></script>
 </body></html>
