@@ -9,19 +9,21 @@ setwd("~/QCA R/Master's Dissertation/Data_QCA")
 # 2) Parameters
 incl_cut   <- 0.80
 n_cut      <- 1
-conds      <- c("EXT_PRESSURE_AUT","TERR_DISP","CIV_SOCIETY","FREEDOMS")
+conds      <- c("EXT_PRESSURE_PRO_RF","TERR_DISP","CIV_SOCIETY_AUT")
 snames_str <- paste(conds, collapse = ", ")
 palette_models <- c("#a1d99b", "#fc9272", "#9ecae1", "#fdd0a2", "#bcbddc", "#c7e9c0", "#fdae6b")
 
 # Output folders for solutions (mirrors TruthTable_B)
 base_dir <- file.path(getwd(), "Venn_B")
-dir.create(base_dir, showWarnings = FALSE, recursive = TRUE)
-dir.create(out_dir,  showWarnings = FALSE, recursive = TRUE)
+sol_dir  <- file.path(base_dir, "Solutions_B")
+legacy_dir <- file.path(base_dir, "Venn_B_Solutions_")  # kept for compatibility
+dir.create(base_dir,  showWarnings = FALSE, recursive = TRUE)
+dir.create(sol_dir,   showWarnings = FALSE, recursive = TRUE)
 
 cat("OK: setup loaded for Outcome B (solutions).\n")
 
 # ---------------------------------------------------------
-# packages
+# packages (same pair as your old script)
 # ---------------------------------------------------------
 req_pkgs <- c("QCA", "venn")
 new_pkgs <- req_pkgs[!(req_pkgs %in% installed.packages()[, "Package"])]
@@ -33,22 +35,11 @@ library(venn)
 cat("OK: packages loaded.\n")
 
 # ---------------------------------------------------------
-# output folders
-# ---------------------------------------------------------
-base_dir <- file.path(getwd(), "Venn_B")
-sol_dir    <- file.path(base_dir, "Solutions_B")        # <- canonical
-legacy_dir <- file.path(base_dir, "Venn_B_Solutions_")  # <- accidental
-dir.create(base_dir, showWarnings = FALSE, recursive = TRUE)
-
-cat("OK: folders ready at:\n  ", normalizePath(base_dir), "\n  ", normalizePath(sol_dir), "\n", sep = "")
-
-# ---------------------------------------------------------
 # load calibrated data (Outcome B) + strict coercion
 # ---------------------------------------------------------
-# Expected: CaseID, OUTB, EXT_PRESSURE_AUT, TERR_DISP, CIV_SOCIETY, FREEDOMS
+# Expected: CaseID, OUTB, EXT_PRESSURE_PRO_RF, TERR_DISP, CIV_SOCIETY_AUT
 raw <- read.csv("calibrated_OUTB.csv", stringsAsFactors = FALSE, check.names = FALSE)
 
-conds <- c("EXT_PRESSURE_AUT","TERR_DISP","CIV_SOCIETY","FREEDOMS")
 needed <- c("CaseID","OUTB",conds)
 stopifnot(all(needed %in% names(raw)))
 
@@ -73,7 +64,7 @@ bad <- do.call(rbind, lapply(c("OUTB", conds), function(v){
 }))
 if (!is.null(bad)) {
   write.csv(bad, file.path(sol_dir, "NON_BINARY_or_MISSING_values_OUTB.csv"), row.names = FALSE)
-  stop("Found non-binary/missing values. See Venn_B/Venn_B_Solutions_/NON_BINARY_or_MISSING_values_OUTB.csv")
+  stop("Found non-binary/missing values. See Venn_B/Solutions_B/NON_BINARY_or_MISSING_values_OUTB.csv")
 }
 
 # (Optional) sanity print
@@ -83,10 +74,11 @@ cat("OK: data loaded, trimmed, coerced to integer 0/1. Rows:", nrow(dat), "\n")
 
 # ---------------------------------------------------------
 #  truth table for B (using coerced dat)
+#  (keep same 'theory': incl.cut & n.cut only)
 # ---------------------------------------------------------
 ttB_080 <- truthTable(dat,
                       outcome    = "OUTB",
-                      conditions = conds,   # c("EXT_PRESSURE_AUT","TERR_DISP","CIV_SOCIETY","FREEDOMS")
+                      conditions = conds,
                       incl.cut   = incl_cut,
                       n.cut      = n_cut,
                       show.cases = TRUE)
@@ -107,9 +99,8 @@ solB_conservative <- minimize(ttB_080, include = "", details = TRUE, show.cases 
 solB_parsimonious <- minimize(ttB_080, include = "?", details = TRUE, show.cases = TRUE)
 
 # Intermediate (directional expectations for autocratisation)
-# Expect presence of counter-liberal leverage, territorial dispute, weak/illiberal CS, and suppressed freedoms:
-# Order must match 'conds' = c(EXT_PRESSURE_AUT, TERR_DISP, CIV_SOCIETY, FREEDOMS)
-solB_intermediate <- minimize(ttB_080, include = "?", dir.exp = c(1, 1, 1, 1),
+# Order must match 'conds' = c(EXT_PRESSURE_PRO_RF, TERR_DISP, CIV_SOCIETY_AUT)
+solB_intermediate <- minimize(ttB_080, include = "?", dir.exp = c(1, 1, 1),
                               details = TRUE, show.cases = TRUE)
 
 # Save solutions

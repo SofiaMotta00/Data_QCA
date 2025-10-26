@@ -1,0 +1,24 @@
+project:
+  type: website
+  output-dir: _site   # local build folder (do not commit)
+
+website:
+  title: "QCA Thesis"
+  navbar:
+    left:
+      - text: Report
+        file: index.qmd
+      - text: Appendix
+        file: appendix.qmd
+  page-navigation: true
+
+format:
+  html:
+    toc: true
+    number-sections: true
+    smooth-scroll: true
+
+execute:
+  freeze: auto
+
+

@@ -9,7 +9,7 @@ setwd("~/QCA R/Master's Dissertation/Data_QCA")
 incl_cut <- 0.80
 n_cut    <- 1
 
-# 3) Packages
+# 3) Packages  (keep BOTH, as in your old script)
 req_pkgs <- c("QCA", "venn")
 new_pkgs <- req_pkgs[!(req_pkgs %in% installed.packages()[, "Package"])]
 if (length(new_pkgs)) install.packages(new_pkgs, dependencies = TRUE)
@@ -24,17 +24,17 @@ dir.create(base_dir, showWarnings = FALSE, recursive = TRUE)
 dir.create(out_dir,  showWarnings = FALSE, recursive = TRUE)
 
 # 5) Load calibrated crisp data (Outcome B)
-# Expected columns: CaseID, OUTB, EXT_PRESSURE_AUT, TERR_DISP, CIV_SOCIETY, FREEDOMS
+# Expected columns: CaseID, OUTB, EXT_PRESSURE_PRO_RF, TERR_DISP, CIV_SOCIETY_AUT
 dat <- read.csv("calibrated_OUTB.csv", stringsAsFactors = FALSE, check.names = FALSE)
 
 # 6) Basic hygiene
 names(dat) <- trimws(names(dat))
-need_cols <- c("CaseID","OUTB","EXT_PRESSURE_AUT","TERR_DISP","CIV_SOCIETY","FREEDOMS")
+need_cols <- c("CaseID","OUTB","EXT_PRESSURE_PRO_RF","TERR_DISP","CIV_SOCIETY_AUT")
 stopifnot(all(need_cols %in% names(dat)))
 rownames(dat) <- trimws(dat$CaseID)
 
 # set order around the Venn (edit if you prefer another order)
-conds <- c("EXT_PRESSURE_AUT", "TERR_DISP", "CIV_SOCIETY", "FREEDOMS")
+conds <- c("EXT_PRESSURE_PRO_RF", "TERR_DISP", "CIV_SOCIETY_AUT")
 datB  <- dat[, c("OUTB", conds), drop = FALSE]
 
 # Trim, coerce to integer 0/1
@@ -80,7 +80,7 @@ tt_df$cases  <- vapply(tt_df$cases, function(x) paste(x, collapse = ";"), "")
 tt_df <- tt_df[, c("config", conds, "OUT", "n", "incl", "PRI", "cases")]
 write.csv(tt_df, file.path(out_dir, "ttB_outcomeB_incl080_n1.csv"), row.names = FALSE)
 
-# 8) Truth-table Venn (Dușa convention)
+# 8) Truth-table Venn (keep same call signature as your old script)
 png(file.path(out_dir, "venn_OUTB_tt_counts_opacity.png"),
     width = 2000, height = 1500, res = 200)
 venn(ttB,

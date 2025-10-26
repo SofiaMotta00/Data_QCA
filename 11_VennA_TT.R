@@ -1,5 +1,5 @@
 # ---------------------------------------------------------
-# START SCRIPT: Truth Table Venn Diagram Outcome A
+# START SCRIPT: Truth Table Venn Diagram — Outcome A (incl.cut = 0.80)
 # ---------------------------------------------------------
 
 # 1) Set working directory (your path)
@@ -7,6 +7,7 @@ setwd("~/QCA R/Master's Dissertation/Data_QCA")
 
 # 2) Parameters
 incl_cut <- 0.80
+pri_cut  <- 0.50
 n_cut    <- 1
 
 # 3) Packages
@@ -21,16 +22,16 @@ library(venn)
 out_dir <- file.path(getwd(), "Venn_A")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
-# 5) Load calibrated crisp data (exact file name you gave)
-# Expected columns: CaseID, OUTA, EXT_PRESSURE, TERR_DISP, CIV_SOCIETY, FREEDOMS
+# 5) Load calibrated crisp data
+# Expected columns: CaseID, OUTA, EXT_PRESSURE_PRO_EU, TERR_DISP, CIV_SOCIETY_DEM
 dat <- read.csv("calibrated_OUTA.csv", stringsAsFactors = FALSE, check.names = FALSE)
 
 # 6) Basic hygiene
 names(dat) <- trimws(names(dat))
-stopifnot(all(c("CaseID","OUTA","EXT_PRESSURE","TERR_DISP","CIV_SOCIETY","FREEDOMS") %in% names(dat)))
+stopifnot(all(c("CaseID","OUTA","EXT_PRESSURE_PRO_EU","TERR_DISP","CIV_SOCIETY_DEM") %in% names(dat)))
 rownames(dat) <- trimws(dat$CaseID)
 
-conds <- c("EXT_PRESSURE", "TERR_DISP", "CIV_SOCIETY", "FREEDOMS")
+conds <- c("EXT_PRESSURE_PRO_EU", "TERR_DISP", "CIV_SOCIETY_DEM")
 datA  <- dat[, c("OUTA", conds), drop = FALSE]
 
 # Trim, clean to 0/1 integers
@@ -61,6 +62,7 @@ ttA <- truthTable(
   outcome    = "OUTA",
   conditions = conds,
   incl.cut   = incl_cut,
+  pri.cut    = pri_cut,
   n.cut      = n_cut,
   show.cases = TRUE
 )
@@ -76,25 +78,29 @@ tt_df$cases  <- vapply(tt_df$cases, function(x) paste(x, collapse = ";"), "")
 tt_df <- tt_df[, c("config", conds, "OUT", "n", "incl", "PRI", "cases")]
 write.csv(tt_df, file.path(out_dir, "ttA_outcomeA_incl080_n1.csv"), row.names = FALSE)
 
-# 8) Truth-table Venn (Dușa convention)
-png(file.path(out_dir, "venn_OUTA_tt_counts_opacity.png"),
+# 8) Truth-table Venn (Dușa)
+# Use inclusion as opacity (numeric-safe)
+opacity_vals <- suppressWarnings(as.numeric(ttA$tt$incl))
+opacity_vals[is.na(opacity_vals)] <- 0
+
+png(file.path(out_dir, "venn_OUTA_tt_counts_opacity_080.png"),
     width = 2000, height = 1500, res = 200)
 venn(ttA,
      counts  = TRUE,              # number of cases in each configuration
-     opacity = ttA$tt$incl,       # shade by inclusion (higher = less transparent)
+     opacity = opacity_vals,      # shade by inclusion (higher = less transparent)
      ilcs    = 0.8,
      sncs    = 1.0,
      borders = TRUE, box = TRUE)
 dev.off()
 
 # Optional variant: intersection IDs instead of counts
-png(file.path(out_dir, "venn_OUTA_tt_ilabels.png"),
+png(file.path(out_dir, "venn_OUTA_tt_ilabels_080.png"),
     width = 2000, height = 1500, res = 200)
 venn(ttA, counts = FALSE, ilabels = TRUE, borders = TRUE, box = TRUE)
 dev.off()
 
 # 9) Reproducibility
-sink(file.path(out_dir, "sessionInfo.txt")); print(sessionInfo()); sink()
+sink(file.path(out_dir, "sessionInfo_080.txt")); print(sessionInfo()); sink()
 cat("\nAll Outcome-A Venn outputs saved to: ", normalizePath(out_dir), "\n", sep = "")
 
 # ---------------------------------------------------------

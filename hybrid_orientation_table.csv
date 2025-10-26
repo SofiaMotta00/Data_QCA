@@ -1,0 +1,12 @@
+CaseID,EXT_PRESSURE_PRO_EU,TERR_DISP_A,CIV_SOCIETY_DEM,EXT_PRESSURE_PRO_RF,TERR_DISP_B,CIV_SOCIETY_AUT,d_A1,d_B1,delta_steps,tilt,class,needs_for_A1,needs_for_B1
+BIH_21_24,0,1,1,0,1,0,1,1,0,Equidistant / Pivot,Pivot (1 step to either),set TERR_DISP_A=0,set CIV_SOCIETY_AUT=1
+MKD_21_24,1,0,0,0,0,0,2,2,0,Equidistant / Pivot,Equidistant (same steps),set EXT_PRESSURE_PRO_EU=0; set CIV_SOCIETY_DEM=1,set TERR_DISP_B=1; set CIV_SOCIETY_AUT=1
+ALB_14_17,0,0,0,0,0,0,1,2,1,Nearer A1,A-leaner (1 step),set CIV_SOCIETY_DEM=1,set TERR_DISP_B=1; set CIV_SOCIETY_AUT=1
+ALB_18_20,0,0,0,0,0,0,1,2,1,Nearer A1,A-leaner (1 step),set CIV_SOCIETY_DEM=1,set TERR_DISP_B=1; set CIV_SOCIETY_AUT=1
+ALB_21_24,1,0,1,0,0,0,1,2,1,Nearer A1,A-leaner (1 step),set EXT_PRESSURE_PRO_EU=0,set TERR_DISP_B=1; set CIV_SOCIETY_AUT=1
+BIH_18_20,0,0,0,0,0,0,1,2,1,Nearer A1,A-leaner (1 step),set CIV_SOCIETY_DEM=1,set TERR_DISP_B=1; set CIV_SOCIETY_AUT=1
+MDA_14_17,0,1,1,1,1,0,1,2,1,Nearer A1,A-leaner (1 step),set TERR_DISP_A=0,set EXT_PRESSURE_PRO_RF=0; set CIV_SOCIETY_AUT=1
+MNE_14_17,1,0,1,0,0,0,1,2,1,Nearer A1,A-leaner (1 step),set EXT_PRESSURE_PRO_EU=0,set TERR_DISP_B=1; set CIV_SOCIETY_AUT=1
+MNE_18_20,1,0,1,0,0,0,1,2,1,Nearer A1,A-leaner (1 step),set EXT_PRESSURE_PRO_EU=0,set TERR_DISP_B=1; set CIV_SOCIETY_AUT=1
+BIH_14_17,0,0,0,1,0,0,1,3,2,Nearer A1,A-leaner (1 step),set CIV_SOCIETY_DEM=1,set EXT_PRESSURE_PRO_RF=0; set TERR_DISP_B=1; set CIV_SOCIETY_AUT=1
+UKR_18_20,0,1,0,1,1,1,2,1,-1,Nearer B1,B-leaner (1 step),set TERR_DISP_A=0; set CIV_SOCIETY_DEM=1,set EXT_PRESSURE_PRO_RF=0
