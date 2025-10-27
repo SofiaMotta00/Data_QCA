@@ -1,6 +1,5 @@
 # ---------------------------------------------------------
-# START SCRIPT: Solution-Term Venn Diagrams – Outcome A (modular)
-# setup (wd, params)
+# START SCRIPT: Solution-Term Venn Diagrams – Outcome A (incl.cut = 0.80)
 # ---------------------------------------------------------
 
 # 1) Set your working directory
@@ -8,8 +7,9 @@ setwd("~/QCA R/Master's Dissertation/Data_QCA")
 
 # 2) Parameters
 incl_cut   <- 0.80
+pri_cut    <- 0.50
 n_cut      <- 1
-conds      <- c("EXT_PRESSURE","TERR_DISP","CIV_SOCIETY","FREEDOMS")
+conds      <- c("EXT_PRESSURE_PRO_EU", "TERR_DISP", "CIV_SOCIETY_DEM")
 snames_str <- paste(conds, collapse = ", ")
 palette_models <- c("#a1d99b", "#fc9272", "#9ecae1", "#fdd0a2", "#bcbddc", "#c7e9c0", "#fdae6b")
 
@@ -33,7 +33,7 @@ cat("OK: packages loaded.\n")
 base_dir <- file.path(getwd(), "Venn_A")
 dir.create(base_dir, showWarnings = FALSE, recursive = TRUE)
 
-sol_dir  <- file.path(base_dir, "Venn_A_Solutions_")
+sol_dir  <- file.path(base_dir, "Venn_A_Solutions_080")
 dir.create(sol_dir, showWarnings = FALSE, recursive = TRUE)
 
 cat("OK: folders ready at:\n  ", normalizePath(base_dir), "\n  ", normalizePath(sol_dir), "\n", sep = "")
@@ -41,7 +41,7 @@ cat("OK: folders ready at:\n  ", normalizePath(base_dir), "\n  ", normalizePath(
 # ---------------------------------------------------------
 # load calibrated data (Outcome A) + strict coercion
 # ---------------------------------------------------------
-# Expected: CaseID, OUTA, EXT_PRESSURE, TERR_DISP, CIV_SOCIETY, FREEDOMS
+# Expected: CaseID, OUTA, EXT_PRESSURE_PRO_EU, TERR_DISP, CIV_SOCIETY_DEM
 raw <- read.csv("calibrated_OUTA.csv", stringsAsFactors = FALSE, check.names = FALSE)
 
 needed <- c("CaseID","OUTA",conds)
@@ -68,7 +68,7 @@ bad <- do.call(rbind, lapply(c("OUTA", conds), function(v){
 }))
 if (!is.null(bad)) {
   write.csv(bad, file.path(sol_dir, "NON_BINARY_or_MISSING_values_OUTA.csv"), row.names = FALSE)
-  stop("Found non-binary/missing values. See Venn_A/Venn_A_Solutions/NON_BINARY_or_MISSING_values_OUTA.csv")
+  stop("Found non-binary/missing values. See Venn_A/Venn_A_Solutions_080/NON_BINARY_or_MISSING_values_OUTA.csv")
 }
 
 # (Optional) sanity print
@@ -76,37 +76,38 @@ str(dat[, c("OUTA", conds)])
 cat("OK: data loaded, trimmed, coerced to integer 0/1. Rows:", nrow(dat), "\n")
 
 # ---------------------------------------------------------
-#  truth table for A (using coerced dat)
+#  truth table for A (using coerced dat) at 0.80
 # ---------------------------------------------------------
-ttA_080 <- truthTable(dat,
-                      outcome    = "OUTA",
-                      conditions = conds,
-                      incl.cut   = incl_cut,
-                      n.cut      = n_cut,
-                      show.cases = TRUE)
+ttA <- truthTable(dat,
+                  outcome    = "OUTA",
+                  conditions = conds,
+                  incl.cut   = incl_cut,
+                  pri.cut    = pri_cut,
+                  n.cut      = n_cut,
+                  show.cases = TRUE)
 
-saveRDS(ttA_080, file.path(sol_dir, "ttA_outcomeA_incl080_n1.rds"))
+saveRDS(ttA, file.path(sol_dir, "ttA_outcomeA_incl080_n1.rds"))
 
 cat("\n--- Truth Table OUTA (incl.cut=", incl_cut, ", n.cut=", n_cut, ") ---\n", sep = "")
-print(ttA_080)
+print(ttA)
 cat("OK: truth table computed & saved.\n")
 
 # ---------------------------------------------------------
-# compute three solutions for A (using ttA_080)
+# compute three solutions for A (using ttA - 0.80)
 # ---------------------------------------------------------
 # Conservative/Complex (observed configs only)
-solA_conservative <- minimize(ttA_080, include = "", details = TRUE, show.cases = TRUE)
+solA_conservative <- minimize(ttA, include = "", details = TRUE, show.cases = TRUE)
 
 # Parsimonious (uses all remainders)
-solA_parsimonious <- minimize(ttA_080, include = "?", details = TRUE, show.cases = TRUE)
+solA_parsimonious <- minimize(ttA, include = "?", details = TRUE, show.cases = TRUE)
 
-# Intermediate (directional expectations: EXT=1, ~TERR, CIV=1, FREE=1)
-solA_intermediate <- minimize(ttA_080, include = "?", dir.exp = c(1,0,1,1),
+# Intermediate (directional expectations: EXT=1, ~TERR, CIV=1)
+solA_intermediate <- minimize(ttA, include = "?", dir.exp = c(1,0,1),
                               details = TRUE, show.cases = TRUE)
 
-saveRDS(solA_conservative, file.path(sol_dir, "solA_conservative.rds"))
-saveRDS(solA_parsimonious, file.path(sol_dir, "solA_parsimonious.rds"))
-saveRDS(solA_intermediate, file.path(sol_dir, "solA_intermediate.rds"))
+saveRDS(solA_conservative,  file.path(sol_dir, "solA_conservative_080.rds"))
+saveRDS(solA_parsimonious,  file.path(sol_dir, "solA_parsimonious_080.rds"))
+saveRDS(solA_intermediate,  file.path(sol_dir, "solA_intermediate_080.rds"))
 
 cat("\nConservative terms (model 1):\n"); print(as.character(solA_conservative$solution[[1]]))
 cat("\nParsimonious terms (model 1):\n"); print(as.character(solA_parsimonious$solution[[1]]))
@@ -136,8 +137,6 @@ term_membership <- function(expr, data) {
 }
 
 # Explicit coverage for crisp sets, NA-safe
-# raw  = sum(min(X,Y)) / sum(Y) = cases where term==1 & Y==1 divided by all Y==1
-# uniq = same but excluding cases covered by any other term
 compute_coverages <- function(terms, data, outcome = "OUTA") {
   y <- as.integer(as.numeric(data[[outcome]]) > 0)
   y[is.na(y)] <- 0
@@ -234,10 +233,10 @@ plot_model <- function(sol_obj, tag) {
   cols <- paste(palette_models[seq_along(sop$term_sop)], collapse = ", ")
   
   # Full model
-  png(file.path(sol_dir, sprintf("venn_OUTA_%s_model01.png", tag)),
+  png(file.path(sol_dir, sprintf("venn_OUTA_%s_model01_080.png", tag)),
       width = 2000, height = 1500, res = 200)
   venn(sop$model_sop, snames = snames_str, zcolor = cols, borders = TRUE, box = TRUE)
-  title(sub = paste("Model 1 (", tag, ")", sep = ""), cex.sub = 1)
+  title(sub = paste("Model 1 (", tag, ") — incl.cut = 0.80", sep = ""), cex.sub = 1)
   dev.off()
   
   # Coverage values for per-term captions
@@ -249,23 +248,20 @@ plot_model <- function(sol_obj, tag) {
       expr = sop$term_sop[i],
       data = dat, outvar = "OUTA",
       snames_str = snames_str,
-      outfile = file.path(sol_dir, sprintf("venn_OUTA_%s_model01_term%02d_annot.png", tag, i)),
+      outfile = file.path(sol_dir, sprintf("venn_OUTA_%s_model01_term%02d_annot_080.png", tag, i)),
       raw_cov = covs$raw[i], uniq_cov = covs$uniq[i]
     )
   }
   
-  # Optional: save table
+  # Optional: show table in console
   tab <- summarize_solution(sol_obj, dat, "OUTA")
-  # write.csv(tab, file.path(sol_dir, sprintf("summary_terms_%s_model01.csv", tag)), row.names = FALSE)
-  
-  print(tab)  # show in console instead of writing
+  print(tab)
   invisible(TRUE)
 }
 
 cat("OK: helpers ready (NA-safe explicit coverage).\n")
 cat("Denominator (sum OUTA==1): ", sum(dat$OUTA == 1, na.rm = TRUE), "\n")
 cat("Any NA in OUTA? ", any(is.na(dat$OUTA)), "\n")
-
 
 # ---------------------------------------------------------
 # run plots & END
@@ -276,18 +272,15 @@ ok_cons <- plot_model(solA_conservative, "conservative")
 ok_int  <- plot_model(solA_intermediate, "intermediate")
 
 # Reproducibility
-sink(file.path(sol_dir, "sessionInfo_solutions.txt")); print(sessionInfo()); sink()
+sink(file.path(sol_dir, "sessionInfo_solutions_080.txt")); print(sessionInfo()); sink()
 
 cat("\nDone. Outputs in:\n  ", normalizePath(sol_dir), "\n", sep = "")
-# ---------------------------------------------------------
-# END SCRIPT
-# ---------------------------------------------------------
 
 # ------- EXTRA: write CSV summaries for each model -------
 make_summary <- function(obj, tag) {
   tab <- summarize_solution(obj, dat, "OUTA")
   if (!is.null(tab)) {
-    f <- file.path(sol_dir, sprintf("summary_terms_%s_model01.csv", tag))
+    f <- file.path(sol_dir, sprintf("summary_terms_%s_model01_080.csv", tag))
     write.csv(tab, f, row.names = FALSE)
     cat("Saved:", normalizePath(f), "\n")
   } else {
@@ -299,5 +292,7 @@ make_summary(solA_parsimonious, "parsimonious")
 make_summary(solA_conservative, "conservative")
 make_summary(solA_intermediate, "intermediate")
 
-
+# ---------------------------------------------------------
+# END SCRIPT
+# ---------------------------------------------------------
 

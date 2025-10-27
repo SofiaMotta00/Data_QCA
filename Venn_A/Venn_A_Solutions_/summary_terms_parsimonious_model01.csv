@@ -1,3 +1,0 @@
-"term_index","expression","consistency","raw_coverage","unique_coverage","cases"
-1,"FREEDOMS",1,0.333,0.167,"GEO_14_17;XKX_21_24;MDA_21_24;MKD_18_20"
-2,"~EXT_PRESSURE*CIV_SOCIETY",0.875,0.583,0.417,"GEO_14_17;GEO_18_20;GEO_21_24;XKX_18_20;MDA_14_17;MDA_18_20;MDA_21_24"

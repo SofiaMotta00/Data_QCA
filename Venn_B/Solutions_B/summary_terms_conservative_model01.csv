@@ -1,2 +1,2 @@
 "term_index","expression","consistency","raw_coverage","unique_coverage","cases"
-1,"EXT_PRESSURE_AUT*TERR_DISP*FREEDOMS",1,0.75,0.75,"SRB_14_17;SRB_18_20;SRB_21_24"
+1,"~EXT_PRESSURE_PRO_RF*TERR_DISP*CIV_SOCIETY_AUT",1,0.333,0.333,"SRB_21_24;UKR_21_24"

@@ -1,25 +1,22 @@
-# 1) Load packages
+# 1) Packages
 library(readxl)
 library(dplyr)
-library(writexl)
 
-# 2) Set your working directory
+# 2) Working directory
 setwd("~/QCA R/Master's Dissertation/Data_QCA")
 
-# 3) Import raw data
+# 3) Import (these columns in Raw_Data):
+# Country, Year, v2x_cspart, v2csanmvch_5, Terr_Disputes,
+# Military_Pres_RF, Political_Align_RF, Energy_Exp_RF,
+# EU_Status, v2x_regime_amb
 raw <- read_excel("QCA_Raw Data.xlsx", sheet = "Raw_Data", na = c("NA", "")) %>%
   mutate(
-    # Ensure CB variables are numeric
-    CB_AttDem     = as.numeric(CB_AttDem),
-    CB_ACTSPET_1  = as.numeric(CB_ACTSPET_1),
-    CB_PROTEST    = as.numeric(CB_PROTEST),
-    CB_TRUNGOS    = as.numeric(CB_TRUNGOS),
-    CB_FREESPK    = as.numeric(CB_FREESPK),
-    CB_FAIRTRT    = as.numeric(CB_FAIRTRT),
-    CB_CNTRDEM    = as.numeric(CB_CNTRDEM)
+    v2x_cspart     = as.numeric(v2x_cspart),
+    v2csanmvch_5   = as.numeric(v2csanmvch_5),
+    v2x_regime_amb = as.numeric(v2x_regime_amb)
   )
 
-# 4) Create PERIOD variable
+# 4) Periods
 raw <- raw %>%
   mutate(
     Period = case_when(
@@ -30,7 +27,7 @@ raw <- raw %>%
     )
   )
 
-# 5) Map country names to ISO3 codes
+# 5) ISO3 map (target case IDs)
 iso_map <- c(
   "Albania" = "ALB",
   "Bosnia-Herzegovina" = "BIH",
@@ -42,72 +39,78 @@ iso_map <- c(
   "Serbia" = "SRB",
   "Ukraine" = "UKR"
 )
+raw <- raw %>%
+  mutate(ISO3 = iso_map[Country]) %>%
+  filter(!is.na(ISO3), !is.na(Period))
 
-raw <- raw %>% mutate(ISO3 = iso_map[Country])
-
-# optional: sanity check for unmapped countries or missing period
-if (any(is.na(raw$ISO3))) {
-  warning("Some Country values were not mapped to ISO3: ",
-          paste(unique(raw$Country[is.na(raw$ISO3)]), collapse = ", "))
+# 6) Helpers
+mode_tie_recent <- function(x, year) {
+  keep <- !is.na(x) & !is.na(year)
+  if (!any(keep)) return(NA_integer_)
+  x  <- as.integer(x[keep])
+  yr <- year[keep]
+  tab <- table(x)
+  mx  <- max(tab)
+  cands <- as.integer(names(tab)[tab == mx])
+  if (length(cands) == 1) return(cands)
+  ord <- order(yr, decreasing = TRUE)
+  for (val in x[ord]) if (val %in% cands) return(as.integer(val))
+  as.integer(cands[1])
 }
-if (any(is.na(raw$Period))) {
-  warning("Some rows have Year outside 2014–2024 and got Period = NA.")
+last_non_na_by_year <- function(val, year) {
+  idx <- which(!is.na(val) & !is.na(year))
+  if (!length(idx)) return(NA_integer_)
+  idx <- idx[which.max(year[idx])]
+  as.integer(val[idx])
 }
 
-# helper: modal value (ignores NAs)
-mode_int <- function(x) {
-  y <- x[!is.na(x)]
-  if (length(y) == 0) return(NA_integer_)
-  as.integer(names(which.max(table(y))))
-}
-
-# 6) Aggregate by ISO3 and Period
+# 7) Aggregate by ISO3 & Period 
 agg <- raw %>%
   group_by(ISO3, Period) %>%
   summarise(
-    # --- V-Dem & FH indices: mean
-    v2x_civlib     = mean(v2x_civlib, na.rm = TRUE),
-    v2x_cspart     = mean(v2x_cspart, na.rm = TRUE),
-    v2csanmvch_5   = mean(v2csanmvch_5, na.rm = TRUE),
-    v2xel_frefair  = mean(v2xel_frefair, na.rm = TRUE),
-    v2xme_altinf   = mean(v2xme_altinf, na.rm = TRUE),
-    FH_Total       = mean(FH_Total, na.rm = TRUE),
+    # Period means (V-Dem)
+    v2x_cspart   = mean(v2x_cspart,   na.rm = TRUE),
+    v2csanmvch_5 = mean(v2csanmvch_5, na.rm = TRUE),
     
-    # --- Territorial disputes (any within period)
-    Terr_Disputes  = as.integer(any(Terr_Disputes == 1, na.rm = TRUE)),
+    # Territorial disputes: present at any time within period
+    Terr_Disputes      = as.integer(any(Terr_Disputes == 1, na.rm = TRUE)),
     
-    # --- Third-party components (any within period)
+    # TPI subcomponents: present at any time within period
     Military_Pres_RF   = as.integer(any(Military_Pres_RF == 1, na.rm = TRUE)),
     Political_Align_RF = as.integer(any(Political_Align_RF == 1, na.rm = TRUE)),
-    Energy_Dep_RF      = as.integer(any(Energy_Dep_RF == 1, na.rm = TRUE)),
+    Energy_Exp_RF      = as.integer(any(Energy_Exp_RF == 1, na.rm = TRUE)),
     
-    # --- NATO / EU status (any within period)
-    NATO       = as.integer(any(NATO == 1, na.rm = TRUE)),
-    EU_Status  = as.integer(any(EU_Status == 1, na.rm = TRUE)),
+    # EU status: keep 0/1/2 from the most recent year in the period
+    EU_Status = last_non_na_by_year(EU_Status, Year),
     
-    # --- CB survey data
-    CB_AttDem    = mean(CB_AttDem, na.rm = TRUE),
-    CB_ACTSPET_1 = mean(CB_ACTSPET_1, na.rm = TRUE),
-    CB_PROTEST   = mean(CB_PROTEST, na.rm = TRUE),
-    CB_TRUNGOS   = mean(CB_TRUNGOS, na.rm = TRUE),
-    CB_FREESPK   = mean(CB_FREESPK, na.rm = TRUE),
-    CB_FAIRTRT   = mean(CB_FAIRTRT, na.rm = TRUE),
-    CB_CNTRDEM   = mean(CB_CNTRDEM, na.rm = TRUE),
+    # Regime: modal per period; tie -> value from most recent year
+    v2x_regime_amb = mode_tie_recent(v2x_regime_amb, Year),
     
-    # --- Regime type (modal value per period)  << updated variable name
-    v2x_regime_amb = mode_int(as.integer(v2x_regime_amb)),
     .groups = "drop"
-  )
+  ) %>%
+  # TPI = 1 if at least two sub-indicators are 1
+  mutate(
+    TPI = as.integer(Military_Pres_RF + Political_Align_RF + Energy_Exp_RF >= 2)
+  ) %>%
+  # Keep only requested columns
+  select(ISO3, Period, v2x_cspart, v2csanmvch_5, Terr_Disputes, TPI, EU_Status, v2x_regime_amb)
 
-# 7) Create CaseID and order columns
+# 8) CaseID + ordering exactly as requested
+iso_order    <- c("ALB","BIH","GEO","MDA","MKD","MNE","SRB","UKR","XKX")
+period_order <- c("14_17","18_20","21_24")
+
 agg <- agg %>%
-  mutate(CaseID = paste0(ISO3, "_", Period)) %>%
-  select(CaseID, everything(), -ISO3, -Period)
+  mutate(
+    ISO3   = factor(ISO3,   levels = iso_order),
+    Period = factor(Period, levels = period_order),
+    CaseID = paste0(as.character(ISO3), "_", as.character(Period))
+  ) %>%
+  arrange(ISO3, Period) %>%
+  select(CaseID, v2x_cspart, v2csanmvch_5, Terr_Disputes, TPI, EU_Status, v2x_regime_amb)
 
-# 8) Export aggregated dataset
+# 9) Export
 write.csv(agg, "aggregated_data.csv", row.names = FALSE)
 
-# 9) (Optional check: see Georgia CB values)
-agg %>%
-  dplyr::filter(grepl("GEO", CaseID)) %>%
-  select(CaseID, dplyr::starts_with("CB_"))
+# (Optional) Assert we have the 27 expected rows in the intended order
+# stopifnot(nrow(agg) == 27)
+# print(agg)
